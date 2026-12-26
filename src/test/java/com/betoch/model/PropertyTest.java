@@ -33,7 +33,7 @@ public class PropertyTest {
         }
     }
 
-    // Helper method to create a valid test object
+    
     private TestProperty createValidProperty() {
         return new TestProperty(
                 1,
@@ -45,7 +45,7 @@ public class PropertyTest {
         );
     }
 
-    // Test 1: Constructor initializes fields correctly
+    
     @Test
     public void testConstructor() {
 
@@ -61,7 +61,7 @@ public class PropertyTest {
                 property.getStatus());
     }
 
-    // Test 2: Invalid ID
+    
     @Test
     public void testInvalidId() {
         assertThrows(IllegalArgumentException.class, () ->
@@ -72,7 +72,7 @@ public class PropertyTest {
                 ));
     }
 
-    // Test 3: Invalid title
+    
     @Test
     public void testInvalidTitle() {
         assertThrows(IllegalArgumentException.class, () ->
@@ -83,7 +83,7 @@ public class PropertyTest {
                 ));
     }
 
-    // Test 4: Invalid monthly rent
+    
     @Test
     public void testInvalidMonthlyRent() {
         assertThrows(IllegalArgumentException.class, () ->
@@ -94,7 +94,7 @@ public class PropertyTest {
                 ));
     }
 
-    // Test 5: Negative bedrooms
+    
     @Test
     public void testNegativeBedrooms() {
         assertThrows(IllegalArgumentException.class, () ->
@@ -105,7 +105,7 @@ public class PropertyTest {
                 ));
     }
 
-    // Test 6: Null status
+    
     @Test
     public void testNullStatus() {
         assertThrows(IllegalArgumentException.class, () ->
@@ -115,7 +115,7 @@ public class PropertyTest {
                 ));
     }
 
-    // Test 7: Title is trimmed
+    
     @Test
     public void testTitleTrimming() {
         TestProperty property = new TestProperty(
@@ -127,7 +127,7 @@ public class PropertyTest {
         assertEquals("Modern Apartment", property.getTitle());
     }
 
-    // Test 8: Abstract methods
+    
     @Test
     public void testAbstractMethods() {
         TestProperty property = createValidProperty();
