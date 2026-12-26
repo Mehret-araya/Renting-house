@@ -1,3 +1,4 @@
+
 package com.betoch.model;
 
 import java.math.BigDecimal;
@@ -8,16 +9,25 @@ public class Villa extends Property {
     private boolean hasParking;
 
     public Villa(
-            int id,
             String title,
             String description,
             BigDecimal monthlyRent,
             int bedrooms,
+            int landlordId,
+            int neighborhoodId,
             PropertyStatus status,
             boolean hasGarden,
             boolean hasParking) {
 
-        super(id, title, description, monthlyRent, bedrooms, status);
+        super(
+                title,
+                description,
+                monthlyRent,
+                bedrooms,
+                landlordId,
+                neighborhoodId,
+                status
+        );
 
         this.hasGarden = hasGarden;
         this.hasParking = hasParking;

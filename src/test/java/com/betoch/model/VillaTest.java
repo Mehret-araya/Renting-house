@@ -1,9 +1,14 @@
+
 package com.betoch.model;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.math.BigDecimal;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 public class VillaTest {
 
@@ -11,15 +16,21 @@ public class VillaTest {
     public void testVillaConstructor() {
 
         Villa villa = new Villa(
-                1,
                 "Luxury Villa",
                 "Spacious family house",
                 new BigDecimal("30000"),
                 4,
+                1, // landlordId
+                1, // neighborhoodId
                 Property.PropertyStatus.AVAILABLE,
                 true,
                 true
         );
+
+        assertNull(villa.getId());
+        assertEquals("Luxury Villa", villa.getTitle());
+        assertEquals(1, villa.getLandlordId());
+        assertEquals(1, villa.getNeighborhoodId());
 
         assertTrue(villa.hasGarden());
         assertTrue(villa.hasParking());
@@ -30,11 +41,12 @@ public class VillaTest {
     public void testVillaWithoutGardenAndParking() {
 
         Villa villa = new Villa(
-                2,
                 "Simple Villa",
                 "Comfortable house",
                 new BigDecimal("20000"),
                 3,
+                2, // landlordId
+                1, // neighborhoodId
                 Property.PropertyStatus.AVAILABLE,
                 false,
                 false

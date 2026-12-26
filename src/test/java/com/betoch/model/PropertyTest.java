@@ -8,18 +8,26 @@ import java.math.BigDecimal;
 
 public class PropertyTest {
 
-    
     private static class TestProperty extends Property {
 
         public TestProperty(
-                int id,
                 String title,
                 String description,
                 BigDecimal monthlyRent,
                 int bedrooms,
+                int landlordId,
+                int neighborhoodId,
                 PropertyStatus status) {
 
-            super(id, title, description, monthlyRent, bedrooms, status);
+            super(
+                    title,
+                    description,
+                    monthlyRent,
+                    bedrooms,
+                    landlordId,
+                    neighborhoodId,
+                    status
+            );
         }
 
         @Override
@@ -33,108 +41,136 @@ public class PropertyTest {
         }
     }
 
-    
     private TestProperty createValidProperty() {
         return new TestProperty(
-                1,
                 "Modern Apartment",
                 "A comfortable apartment",
                 new BigDecimal("15000.00"),
                 3,
+                1,
+                1,
                 Property.PropertyStatus.AVAILABLE
         );
     }
 
-    
     @Test
     public void testConstructor() {
 
         TestProperty property = createValidProperty();
 
-        assertEquals(1, property.getId());
+        assertNull(property.getId());
         assertEquals("Modern Apartment", property.getTitle());
         assertEquals("A comfortable apartment", property.getDescription());
-        assertEquals(0, new BigDecimal("15000.00")
-                .compareTo(property.getMonthlyRent()));
+
+        assertEquals(
+                0,
+                new BigDecimal("15000.00")
+                        .compareTo(property.getMonthlyRent())
+        );
+
         assertEquals(3, property.getBedrooms());
-        assertEquals(Property.PropertyStatus.AVAILABLE,
-                property.getStatus());
+        assertEquals(1, property.getLandlordId());
+        assertEquals(1, property.getNeighborhoodId());
+
+        assertEquals(
+                Property.PropertyStatus.AVAILABLE,
+                property.getStatus()
+        );
     }
 
-    
     @Test
     public void testInvalidId() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new TestProperty(
-                        0, "Apartment", "Description",
-                        new BigDecimal("15000"), 3,
-                        Property.PropertyStatus.AVAILABLE
-                ));
+        TestProperty property = createValidProperty();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> property.setId(0)
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> property.setId(-1)
+        );
     }
 
-    
     @Test
     public void testInvalidTitle() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new TestProperty(
-                        1, " ", "Description",
-                        new BigDecimal("15000"), 3,
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new TestProperty(
+                        " ",
+                        "Description",
+                        new BigDecimal("15000"),
+                        3, 1, 1,
                         Property.PropertyStatus.AVAILABLE
-                ));
+                )
+        );
     }
 
-    
     @Test
     public void testInvalidMonthlyRent() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new TestProperty(
-                        1, "Apartment", "Description",
-                        BigDecimal.ZERO, 3,
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new TestProperty(
+                        "Apartment",
+                        "Description",
+                        BigDecimal.ZERO,
+                        3, 1, 1,
                         Property.PropertyStatus.AVAILABLE
-                ));
+                )
+        );
     }
 
-    
     @Test
     public void testNegativeBedrooms() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new TestProperty(
-                        1, "Apartment", "Description",
-                        new BigDecimal("15000"), -1,
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new TestProperty(
+                        "Apartment",
+                        "Description",
+                        new BigDecimal("15000"),
+                        -1, 1, 1,
                         Property.PropertyStatus.AVAILABLE
-                ));
+                )
+        );
     }
 
-    
     @Test
     public void testNullStatus() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new TestProperty(
-                        1, "Apartment", "Description",
-                        new BigDecimal("15000"), 3, null
-                ));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new TestProperty(
+                        "Apartment",
+                        "Description",
+                        new BigDecimal("15000"),
+                        3, 1, 1,
+                        null
+                )
+        );
     }
 
-    
     @Test
     public void testTitleTrimming() {
         TestProperty property = new TestProperty(
-                1, "  Modern Apartment  ", "Description",
-                new BigDecimal("15000"), 3,
+                "  Modern Apartment  ",
+                "Description",
+                new BigDecimal("15000"),
+                3, 1, 1,
                 Property.PropertyStatus.AVAILABLE
         );
 
         assertEquals("Modern Apartment", property.getTitle());
     }
 
-    
     @Test
     public void testAbstractMethods() {
         TestProperty property = createValidProperty();
 
         assertEquals("Test Property", property.getHouseTypeLabel());
-        assertEquals("Test property details",
-                property.getDisplayDetails());
+
+        assertEquals(
+                "Test property details",
+                property.getDisplayDetails()
+        );
     }
 }
-

@@ -1,3 +1,4 @@
+
 package com.betoch.model;
 
 import org.junit.jupiter.api.Test;
@@ -11,15 +12,21 @@ public class ApartmentTest {
     public void testApartmentConstructor() {
 
         Apartment apartment = new Apartment(
-                1,
                 "Modern Apartment",
                 "Near university",
                 new BigDecimal("15000"),
                 3,
+                1, // landlordId
+                1, // neighborhoodId
                 Property.PropertyStatus.AVAILABLE,
                 4,
                 true
         );
+
+        assertNull(apartment.getId());
+        assertEquals("Modern Apartment", apartment.getTitle());
+        assertEquals(1, apartment.getLandlordId());
+        assertEquals(1, apartment.getNeighborhoodId());
 
         assertEquals(4, apartment.getFloorNumber());
         assertTrue(apartment.hasElevator());
@@ -30,11 +37,12 @@ public class ApartmentTest {
     public void testApartmentWithoutElevator() {
 
         Apartment apartment = new Apartment(
-                2,
                 "Small Apartment",
                 "City center",
                 new BigDecimal("10000"),
                 2,
+                2, // landlordId
+                1, // neighborhoodId
                 Property.PropertyStatus.AVAILABLE,
                 1,
                 false

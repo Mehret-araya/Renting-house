@@ -3,6 +3,8 @@ package com.betoch.model;
 
 import java.math.BigDecimal;
 
+
+
 public abstract class Property {
 
     
@@ -13,32 +15,38 @@ public abstract class Property {
     }
 
     
-    private int id;
+    private Integer id;
     private String title;
     private String description;
     private BigDecimal monthlyRent;
     private int bedrooms;
     private PropertyStatus status;
+    private int landlordId;
+    private int neighborhoodId;
 
     
     public Property(
-            int id,
+           
             String title,
             String description,
             BigDecimal monthlyRent,
             int bedrooms,
+            int landlordId,
+            int neighborhoodId,
             PropertyStatus status) {
 
-        setId(id);
+       
         setTitle(title);
         setDescription(description);
         setMonthlyRent(monthlyRent);
         setBedrooms(bedrooms);
         setStatus(status);
+        setLandlordId(landlordId);
+        setNeighborhoodId(neighborhoodId);
     }
 
     
-    public int getId() {
+    public Integer getId() {
         return id;
     }
 
@@ -64,8 +72,8 @@ public abstract class Property {
 
    
     
-    public void setId(int id) {
-        if (id <= 0) {
+    public void setId(Integer id) {
+        if (id != null && id <= 0) {
             throw new IllegalArgumentException("ID must be positive.");
         }
         this.id = id;
@@ -102,8 +110,28 @@ public abstract class Property {
         }
         this.status = status;
     }
-
+    public int getLandlordId(){
+        return landlordId;
+    }
     
+    public int getNeighborhoodId(){
+        return neighborhoodId;
+    }
+
+    public void setLandlordId(int landlordId) {
+        if (landlordId <= 0) {
+            throw new IllegalArgumentException("Landlord ID must be positive.");
+        }
+        this.landlordId = landlordId;
+    }
+
+    public void setNeighborhoodId(int neighborhoodId) {
+        if (neighborhoodId <= 0) {
+            throw new IllegalArgumentException("Neighborhood ID must be positive.");
+        }
+        this.neighborhoodId = neighborhoodId;
+    }
+
     public abstract String getHouseTypeLabel();
 
     public abstract String getDisplayDetails();
