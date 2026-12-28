@@ -2,6 +2,7 @@
 package com.betoch.model;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 public abstract class Property {
 
@@ -11,23 +12,37 @@ public abstract class Property {
         REMOVED
     }
 
-    private Integer id;
+    private Long propertyId;
     private String title;
     private String description;
     private BigDecimal monthlyRent;
     private int bedrooms;
     private PropertyStatus status;
-    private int landlordId;
-    private int neighborhoodId;
+    private Long landlordId;
+    private Long neighborhoodId;
 
+    private BigDecimal latitude;
+    private BigDecimal longitude;
+
+    private String unitDetail;
+    private LocalDateTime createdAt;
+
+    // No-argument constructor for DAO hydration
+    public Property() {
+        this.unitDetail = "";
+    }
+
+    // Constructor using Long IDs (database BIGINT)
     public Property(
             String title,
             String description,
             BigDecimal monthlyRent,
             int bedrooms,
-            int landlordId,
-            int neighborhoodId,
+            Long landlordId,
+            Long neighborhoodId,
             PropertyStatus status) {
+
+        this();
 
         setTitle(title);
         setDescription(description);
@@ -38,8 +53,35 @@ public abstract class Property {
         setNeighborhoodId(neighborhoodId);
     }
 
-    public Integer getId() {
-        return id;
+    // Temporary compatibility with older subclasses and tests
+    public Property(
+            String title,
+            String description,
+            BigDecimal monthlyRent,
+            int bedrooms,
+            int landlordId,
+            int neighborhoodId,
+            PropertyStatus status) {
+
+        this(
+                title,
+                description,
+                monthlyRent,
+                bedrooms,
+                Long.valueOf(landlordId),
+                Long.valueOf(neighborhoodId),
+                status
+        );
+    }
+
+    // Getters
+
+    public Long getPropertyId() {
+        return propertyId;
+    }
+
+    public Long getId() {
+        return propertyId;
     }
 
     public String getTitle() {
@@ -62,29 +104,63 @@ public abstract class Property {
         return status;
     }
 
-    public int getLandlordId() {
+    public Long getLandlordId() {
         return landlordId;
     }
 
-    public int getNeighborhoodId() {
+    public Long getNeighborhoodId() {
         return neighborhoodId;
     }
 
-    public void setId(Integer id) {
-        if (id != null && id <= 0) {
-            throw new IllegalArgumentException("ID must be positive.");
+    public BigDecimal getLatitude() {
+        return latitude;
+    }
+
+    public BigDecimal getLongitude() {
+        return longitude;
+    }
+
+    public String getUnitDetail() {
+        return unitDetail;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    // Setters with validation
+
+    public void setPropertyId(Long propertyId) {
+        if (propertyId != null && propertyId <= 0) {
+            throw new IllegalArgumentException(
+                    "Property ID must be positive.");
         }
-        this.id = id;
+        this.propertyId = propertyId;
+    }
+
+    public void setId(Long id) {
+        setPropertyId(id);
     }
 
     public void setTitle(String title) {
         if (title == null || title.trim().isEmpty()) {
-            throw new IllegalArgumentException("Title cannot be empty.");
+            throw new IllegalArgumentException(
+                    "Title cannot be empty.");
         }
+
+        if (title.trim().length() > 160) {
+            throw new IllegalArgumentException(
+                    "Title cannot exceed 160 characters.");
+        }
+
         this.title = title.trim();
     }
 
     public void setDescription(String description) {
+        if (description == null) {
+            throw new IllegalArgumentException(
+                    "Description cannot be null.");
+        }
         this.description = description;
     }
 
@@ -113,21 +189,65 @@ public abstract class Property {
         this.status = status;
     }
 
-    public void setLandlordId(int landlordId) {
-        if (landlordId <= 0) {
+    public void setLandlordId(Long landlordId) {
+        if (landlordId == null || landlordId <= 0) {
             throw new IllegalArgumentException(
                     "Landlord ID must be positive.");
         }
         this.landlordId = landlordId;
     }
 
-    public void setNeighborhoodId(int neighborhoodId) {
-        if (neighborhoodId <= 0) {
+    public void setNeighborhoodId(Long neighborhoodId) {
+        if (neighborhoodId == null || neighborhoodId <= 0) {
             throw new IllegalArgumentException(
                     "Neighborhood ID must be positive.");
         }
         this.neighborhoodId = neighborhoodId;
     }
+
+    public void setLatitude(BigDecimal latitude) {
+        if (latitude == null ||
+                latitude.compareTo(new BigDecimal("-90")) < 0 ||
+                latitude.compareTo(new BigDecimal("90")) > 0) {
+            throw new IllegalArgumentException(
+                    "Latitude must be between -90 and 90.");
+        }
+        this.latitude = latitude;
+    }
+
+    public void setLongitude(BigDecimal longitude) {
+        if (longitude == null ||
+                longitude.compareTo(new BigDecimal("-180")) < 0 ||
+                longitude.compareTo(new BigDecimal("180")) > 0) {
+            throw new IllegalArgumentException(
+                    "Longitude must be between -180 and 180.");
+        }
+        this.longitude = longitude;
+    }
+
+    public void setUnitDetail(String unitDetail) {
+        if (unitDetail == null) {
+            throw new IllegalArgumentException(
+                    "Unit detail cannot be null.");
+        }
+
+        if (unitDetail.length() > 500) {
+            throw new IllegalArgumentException(
+                    "Unit detail cannot exceed 500 characters.");
+        }
+
+        this.unitDetail = unitDetail;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        if (createdAt == null) {
+            throw new IllegalArgumentException(
+                    "Creation date cannot be null.");
+        }
+        this.createdAt = createdAt;
+    }
+
+    // Abstract methods
 
     public abstract HouseType getHouseType();
 
@@ -138,7 +258,7 @@ public abstract class Property {
     @Override
     public String toString() {
         return "Property{" +
-                "id=" + id +
+                "propertyId=" + propertyId +
                 ", title='" + title + '\'' +
                 ", description='" + description + '\'' +
                 ", monthlyRent=" + monthlyRent +

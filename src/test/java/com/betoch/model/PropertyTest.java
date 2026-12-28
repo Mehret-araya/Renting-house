@@ -15,8 +15,8 @@ public class PropertyTest {
                 String description,
                 BigDecimal monthlyRent,
                 int bedrooms,
-                int landlordId,
-                int neighborhoodId,
+                Long landlordId,
+                Long neighborhoodId,
                 PropertyStatus status) {
 
             super(
@@ -28,6 +28,11 @@ public class PropertyTest {
                     neighborhoodId,
                     status
             );
+        }
+
+        @Override
+        public HouseType getHouseType() {
+            return HouseType.APARTMENT;
         }
 
         @Override
@@ -47,8 +52,8 @@ public class PropertyTest {
                 "A comfortable apartment",
                 new BigDecimal("15000.00"),
                 3,
-                1,
-                1,
+                1L,
+                1L,
                 Property.PropertyStatus.AVAILABLE
         );
     }
@@ -58,7 +63,7 @@ public class PropertyTest {
 
         TestProperty property = createValidProperty();
 
-        assertNull(property.getId());
+        assertNull(property.getPropertyId());
         assertEquals("Modern Apartment", property.getTitle());
         assertEquals("A comfortable apartment", property.getDescription());
 
@@ -69,13 +74,25 @@ public class PropertyTest {
         );
 
         assertEquals(3, property.getBedrooms());
-        assertEquals(1, property.getLandlordId());
-        assertEquals(1, property.getNeighborhoodId());
+        assertEquals(1L, property.getLandlordId());
+        assertEquals(1L, property.getNeighborhoodId());
 
         assertEquals(
                 Property.PropertyStatus.AVAILABLE,
                 property.getStatus()
         );
+
+        assertEquals("", property.getUnitDetail());
+    }
+
+    @Test
+    public void testValidPropertyId() {
+        TestProperty property = createValidProperty();
+
+        property.setPropertyId(10L);
+
+        assertEquals(10L, property.getPropertyId());
+        assertEquals(10L, property.getId());
     }
 
     @Test
@@ -84,12 +101,12 @@ public class PropertyTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> property.setId(0)
+                () -> property.setPropertyId(0L)
         );
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> property.setId(-1)
+                () -> property.setPropertyId(-1L)
         );
     }
 
@@ -101,7 +118,7 @@ public class PropertyTest {
                         " ",
                         "Description",
                         new BigDecimal("15000"),
-                        3, 1, 1,
+                        3, 1L, 1L,
                         Property.PropertyStatus.AVAILABLE
                 )
         );
@@ -115,7 +132,7 @@ public class PropertyTest {
                         "Apartment",
                         "Description",
                         BigDecimal.ZERO,
-                        3, 1, 1,
+                        3, 1L, 1L,
                         Property.PropertyStatus.AVAILABLE
                 )
         );
@@ -129,7 +146,7 @@ public class PropertyTest {
                         "Apartment",
                         "Description",
                         new BigDecimal("15000"),
-                        -1, 1, 1,
+                        -1, 1L, 1L,
                         Property.PropertyStatus.AVAILABLE
                 )
         );
@@ -143,7 +160,7 @@ public class PropertyTest {
                         "Apartment",
                         "Description",
                         new BigDecimal("15000"),
-                        3, 1, 1,
+                        3, 1L, 1L,
                         null
                 )
         );
@@ -155,7 +172,7 @@ public class PropertyTest {
                 "  Modern Apartment  ",
                 "Description",
                 new BigDecimal("15000"),
-                3, 1, 1,
+                3, 1L, 1L,
                 Property.PropertyStatus.AVAILABLE
         );
 
@@ -171,6 +188,66 @@ public class PropertyTest {
         assertEquals(
                 "Test property details",
                 property.getDisplayDetails()
+        );
+    }
+
+    @Test
+    public void testValidCoordinates() {
+        TestProperty property = createValidProperty();
+
+        property.setLatitude(new BigDecimal("8.9950000"));
+        property.setLongitude(new BigDecimal("38.7900000"));
+
+        assertEquals(
+                new BigDecimal("8.9950000"),
+                property.getLatitude()
+        );
+
+        assertEquals(
+                new BigDecimal("38.7900000"),
+                property.getLongitude()
+        );
+    }
+
+    @Test
+    public void testInvalidLatitude() {
+        TestProperty property = createValidProperty();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> property.setLatitude(new BigDecimal("91"))
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> property.setLatitude(new BigDecimal("-91"))
+        );
+    }
+
+    @Test
+    public void testInvalidLongitude() {
+        TestProperty property = createValidProperty();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> property.setLongitude(new BigDecimal("181"))
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> property.setLongitude(new BigDecimal("-181"))
+        );
+    }
+
+    @Test
+    public void testUnitDetail() {
+        TestProperty property = createValidProperty();
+
+        property.setUnitDetail("Floor 3; balcony; water tank");
+
+        assertEquals(
+                "Floor 3; balcony; water tank",
+                property.getUnitDetail()
         );
     }
 }

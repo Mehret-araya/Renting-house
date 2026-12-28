@@ -5,18 +5,24 @@ import java.math.BigDecimal;
 
 public class Villa extends Property {
 
-    private boolean hasGarden;
+    private BigDecimal gardenSize;
     private boolean hasParking;
 
+    // No-argument constructor for DAO hydration
+    public Villa() {
+        super();
+    }
+
+    // Parameterized constructor using Long IDs
     public Villa(
             String title,
             String description,
             BigDecimal monthlyRent,
             int bedrooms,
-            int landlordId,
-            int neighborhoodId,
+            Long landlordId,
+            Long neighborhoodId,
             PropertyStatus status,
-            boolean hasGarden,
+            BigDecimal gardenSize,
             boolean hasParking) {
 
         super(
@@ -29,16 +35,35 @@ public class Villa extends Property {
                 status
         );
 
-        this.hasGarden = hasGarden;
+        setGardenSize(gardenSize);
         this.hasParking = hasParking;
     }
 
-    public boolean hasGarden() {
-        return hasGarden;
+    public BigDecimal getGardenSize() {
+        return gardenSize;
+    }
+
+    public void setGardenSize(BigDecimal gardenSize) {
+        if (gardenSize == null ||
+                gardenSize.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException(
+                    "Garden size must be greater than zero.");
+        }
+
+        this.gardenSize = gardenSize;
     }
 
     public boolean hasParking() {
         return hasParking;
+    }
+
+    public void setHasParking(boolean hasParking) {
+        this.hasParking = hasParking;
+    }
+
+    @Override
+    public HouseType getHouseType() {
+        return HouseType.VILLA;
     }
 
     @Override
@@ -48,7 +73,7 @@ public class Villa extends Property {
 
     @Override
     public String getDisplayDetails() {
-        return "Garden: " + (hasGarden ? "Yes" : "No") +
+        return "Garden size: " + gardenSize +
                 ", Parking: " + (hasParking ? "Yes" : "No");
     }
 }

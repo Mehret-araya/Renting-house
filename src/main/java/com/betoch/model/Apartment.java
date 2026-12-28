@@ -1,4 +1,3 @@
-
 package com.betoch.model;
 
 import java.math.BigDecimal;
@@ -8,13 +7,19 @@ public class Apartment extends Property {
     private int floorNumber;
     private boolean hasElevator;
 
+    // No-argument constructor for DAO hydration
+    public Apartment() {
+        super();
+    }
+
+    // Parameterized constructor using database-compatible IDs
     public Apartment(
             String title,
             String description,
             BigDecimal monthlyRent,
             int bedrooms,
-            int landlordId,
-            int neighborhoodId,
+            Long landlordId,
+            Long neighborhoodId,
             PropertyStatus status,
             int floorNumber,
             boolean hasElevator) {
@@ -39,6 +44,11 @@ public class Apartment extends Property {
 
     public boolean hasElevator() {
         return hasElevator;
+    }
+
+    @Override
+    public HouseType getHouseType() {
+        return HouseType.APARTMENT;
     }
 
     @Override

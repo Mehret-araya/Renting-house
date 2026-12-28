@@ -1,14 +1,11 @@
 
 package com.betoch.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class VillaTest {
 
@@ -17,23 +14,19 @@ public class VillaTest {
 
         Villa villa = new Villa(
                 "Luxury Villa",
-                "Spacious family house",
-                new BigDecimal("30000"),
+                "Villa near the university",
+                new BigDecimal("25000"),
                 4,
-                1, // landlordId
-                1, // neighborhoodId
+                1L,
+                2L,
                 Property.PropertyStatus.AVAILABLE,
-                true,
+                new BigDecimal("120.50"),
                 true
         );
 
-        assertNull(villa.getId());
-        assertEquals("Luxury Villa", villa.getTitle());
-        assertEquals(1, villa.getLandlordId());
-        assertEquals(1, villa.getNeighborhoodId());
-
-        assertTrue(villa.hasGarden());
+        assertEquals(new BigDecimal("120.50"), villa.getGardenSize());
         assertTrue(villa.hasParking());
+        assertEquals(HouseType.VILLA, villa.getHouseType());
         assertEquals("Villa", villa.getHouseTypeLabel());
     }
 
@@ -42,17 +35,36 @@ public class VillaTest {
 
         Villa villa = new Villa(
                 "Simple Villa",
-                "Comfortable house",
-                new BigDecimal("20000"),
+                "A simple residential villa",
+                new BigDecimal("18000"),
                 3,
-                2, // landlordId
-                1, // neighborhoodId
+                1L,
+                2L,
                 Property.PropertyStatus.AVAILABLE,
-                false,
+                new BigDecimal("1.00"),
                 false
         );
 
-        assertFalse(villa.hasGarden());
+        assertEquals(new BigDecimal("1.00"), villa.getGardenSize());
         assertFalse(villa.hasParking());
+    }
+
+    @Test
+    public void testInvalidGardenSize() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new Villa(
+                        "Invalid Villa",
+                        "Invalid garden size",
+                        new BigDecimal("20000"),
+                        3,
+                        1L,
+                        2L,
+                        Property.PropertyStatus.AVAILABLE,
+                        BigDecimal.ZERO,
+                        false
+                )
+        );
     }
 }

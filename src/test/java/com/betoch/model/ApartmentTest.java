@@ -16,8 +16,8 @@ public class ApartmentTest {
                 "Near university",
                 new BigDecimal("15000"),
                 3,
-                1, // landlordId
-                1, // neighborhoodId
+                1L,
+                1L,
                 Property.PropertyStatus.AVAILABLE,
                 4,
                 true
@@ -25,8 +25,8 @@ public class ApartmentTest {
 
         assertNull(apartment.getId());
         assertEquals("Modern Apartment", apartment.getTitle());
-        assertEquals(1, apartment.getLandlordId());
-        assertEquals(1, apartment.getNeighborhoodId());
+        assertEquals(1L, apartment.getLandlordId());
+        assertEquals(1L, apartment.getNeighborhoodId());
 
         assertEquals(4, apartment.getFloorNumber());
         assertTrue(apartment.hasElevator());
@@ -41,8 +41,8 @@ public class ApartmentTest {
                 "City center",
                 new BigDecimal("10000"),
                 2,
-                2, // landlordId
-                1, // neighborhoodId
+                2L,
+                1L,
                 Property.PropertyStatus.AVAILABLE,
                 1,
                 false
