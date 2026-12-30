@@ -1,8 +1,0 @@
-.filters { -fx-padding: 16; -fx-background-color: #f1f4f9; }
-.heading { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f; }
-.primary { -fx-background-color: #1f3a5f; -fx-text-fill: white; }
-.footer { -fx-padding: 10 16; }
-.table-cell.badge-below_market { -fx-background-color: #d7f0dc; -fx-text-fill: #14532d; }
-.table-cell.badge-fair_price { -fx-background-color: #dbe8fb; -fx-text-fill: #1e3a8a; }
-.table-cell.badge-above_average { -fx-background-color: #fde6c4; -fx-text-fill: #7c3a00; }
-.table-cell.badge-not_enough_data { -fx-background-color: #e8e8e8; -fx-text-fill: #444444; }

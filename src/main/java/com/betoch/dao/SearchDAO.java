@@ -8,6 +8,6 @@ public interface SearchDAO {
     List<Property> findAvailable(SearchCriteria criteria);
     /** Count and average rent of all non-removed listings, per neighbourhood and type. */
     List<GroupStats> findGroupStats();
-    List<String> findNeighborhoodNames();
+    List<Neighborhood> findNeighborhoods();
     List<Landmark> findLandmarks();
 }

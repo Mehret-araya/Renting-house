@@ -24,7 +24,7 @@ public class PriceAnalysisService {
         averages.clear();
         counts.clear();
         for (GroupStats s : dao.findGroupStats()) {
-            String key = key(s.neighborhood(), s.houseType());
+            String key = key(s.neighborhoodId(), s.houseType());
             averages.put(key, s.average());
             counts.put(key, s.count());
         }
@@ -32,7 +32,7 @@ public class PriceAnalysisService {
 
     /** Average for a property's group, or null if the group has fewer than 3 listings. */
     public BigDecimal averageFor(Property p) {
-        String key = key(p.getNeighborhood(), p.getHouseType());
+        String key = key(p.getNeighborhoodId(), p.getHouseType());
         return counts.getOrDefault(key, 0) < MIN_LISTINGS ? null : averages.get(key);
     }
 
@@ -42,7 +42,7 @@ public class PriceAnalysisService {
                                : evaluator.evaluate(p.getMonthlyRent(), average);
     }
 
-    private static String key(String neighborhood, HouseType type) {
-        return neighborhood + "|" + type;
+    private static String key(long neighborhoodId, HouseType type) {
+        return neighborhoodId + "|" + type;
     }
 }

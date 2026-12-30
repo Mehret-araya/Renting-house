@@ -23,14 +23,14 @@ public class SearchService {
         for (Property p : dao.findAvailable(c)) {
             Double km = c.landmark() == null ? null : DistanceCalculator.haversineKm(
                     c.landmark().latitude(), c.landmark().longitude(),
-                    p.getLatitude(), p.getLongitude());
+                    p.getLatitude().doubleValue(), p.getLongitude().doubleValue());
             if (c.maxDistanceKm() != null && km > c.maxDistanceKm()) continue;
             results.add(new SearchResult(p, prices.categorize(p), prices.averageFor(p), km));
         }
         return results;
     }
 
-    public List<String> neighborhoods() { return dao.findNeighborhoodNames(); }
+    public List<Neighborhood> neighborhoods() { return dao.findNeighborhoods(); }
     public List<Landmark> landmarks() { return dao.findLandmarks(); }
 
     private void validate(SearchCriteria c) {

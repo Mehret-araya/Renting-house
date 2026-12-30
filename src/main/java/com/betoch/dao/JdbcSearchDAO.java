@@ -2,39 +2,40 @@ package com.betoch.dao;
 
 import com.betoch.exception.DatabaseException;
 import com.betoch.model.*;
-import com.betoch.util.DBConnection;
 import java.sql.*;
 import java.util.*;
 
 public class JdbcSearchDAO implements SearchDAO {
+    private final ConnectionProvider connections;
+
+    public JdbcSearchDAO(ConnectionProvider connections) {
+        this.connections = connections;
+    }
 
     @Override
     public List<Property> findAvailable(SearchCriteria c) {
         // Only fixed text is appended; every user value goes through a ? parameter.
-        StringBuilder sql = new StringBuilder(
-            "SELECT p.*, n.name AS neighborhood FROM properties p "
-          + "JOIN neighborhoods n ON n.neighborhood_id = p.neighborhood_id "
-          + "WHERE p.status = 'AVAILABLE'");
+        StringBuilder sql = new StringBuilder("SELECT * FROM properties WHERE status = 'AVAILABLE'");
         List<Object> params = new ArrayList<>();
-        if (c.maxBudget() != null)    { sql.append(" AND p.monthly_rent <= ?"); params.add(c.maxBudget()); }
-        if (c.neighborhood() != null) { sql.append(" AND n.name = ?");          params.add(c.neighborhood()); }
-        if (c.houseType() != null)    { sql.append(" AND p.house_type = ?");    params.add(c.houseType().name()); }
-        sql.append(" ORDER BY p.monthly_rent");
+        if (c.maxBudget() != null)      { sql.append(" AND monthly_rent <= ?");   params.add(c.maxBudget()); }
+        if (c.neighborhoodId() != null) { sql.append(" AND neighborhood_id = ?"); params.add(c.neighborhoodId()); }
+        if (c.houseType() != null)      { sql.append(" AND house_type = ?");      params.add(c.houseType().name()); }
+        sql.append(" ORDER BY monthly_rent");
         return query(sql.toString(), this::map, params.toArray());
     }
 
     @Override
     public List<GroupStats> findGroupStats() {
-        return query("SELECT n.name, p.house_type, COUNT(*), AVG(p.monthly_rent) FROM properties p "
-                   + "JOIN neighborhoods n ON n.neighborhood_id = p.neighborhood_id "
-                   + "WHERE p.status <> 'REMOVED' GROUP BY n.name, p.house_type",
-            rs -> new GroupStats(rs.getString(1), HouseType.valueOf(rs.getString(2)),
+        return query("SELECT neighborhood_id, house_type, COUNT(*), AVG(monthly_rent) FROM properties "
+                   + "WHERE status <> 'REMOVED' GROUP BY neighborhood_id, house_type",
+            rs -> new GroupStats(rs.getLong(1), HouseType.valueOf(rs.getString(2)),
                                  rs.getInt(3), rs.getBigDecimal(4)));
     }
 
     @Override
-    public List<String> findNeighborhoodNames() {
-        return query("SELECT name FROM neighborhoods ORDER BY name", rs -> rs.getString(1));
+    public List<Neighborhood> findNeighborhoods() {
+        return query("SELECT neighborhood_id, name FROM neighborhoods ORDER BY name",
+            rs -> new Neighborhood(rs.getLong(1), rs.getString(2)));
     }
 
     @Override
@@ -51,20 +52,24 @@ public class JdbcSearchDAO implements SearchDAO {
             case CONDOMINIUM -> new Condominium();
             case STUDIO -> new Studio();
         };
-        p.setId(rs.getInt("property_id"));
+        p.setPropertyId(rs.getLong("property_id"));
+        p.setLandlordId(rs.getLong("landlord_id"));
+        p.setNeighborhoodId(rs.getLong("neighborhood_id"));
         p.setTitle(rs.getString("title"));
-        p.setNeighborhood(rs.getString("neighborhood"));
+        p.setDescription(rs.getString("description"));
         p.setBedrooms(rs.getInt("bedrooms"));
         p.setMonthlyRent(rs.getBigDecimal("monthly_rent"));
-        p.setLocation(rs.getDouble("latitude"), rs.getDouble("longitude"));
+        p.setLatitude(rs.getBigDecimal("latitude"));
+        p.setLongitude(rs.getBigDecimal("longitude"));
         p.setUnitDetail(rs.getString("unit_detail"));
+        p.setStatus(Property.PropertyStatus.valueOf(rs.getString("status")));
         return p;
     }
 
     private interface RowMapper<T> { T map(ResultSet rs) throws SQLException; }
 
     private <T> List<T> query(String sql, RowMapper<T> mapper, Object... params) {
-        try (Connection con = DBConnection.get();
+        try (Connection con = connections.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             for (int i = 0; i < params.length; i++) ps.setObject(i + 1, params[i]);
             try (ResultSet rs = ps.executeQuery()) {
