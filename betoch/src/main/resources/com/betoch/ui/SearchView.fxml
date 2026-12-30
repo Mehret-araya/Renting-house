@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.betoch.ui.SearchController" stylesheets="@search.css">
+  <left>
+    <VBox styleClass="filters" spacing="6" prefWidth="220">
+      <Label text="Find a home" styleClass="heading"/>
+      <Label text="Maximum rent (ETB)"/><TextField fx:id="budgetField" onAction="#onSearch"/>
+      <Label text="Neighbourhood"/><ComboBox fx:id="neighborhoodBox" maxWidth="Infinity"/>
+      <Label text="House type"/><ComboBox fx:id="typeBox" maxWidth="Infinity"/>
+      <Label text="Near landmark"/><ComboBox fx:id="landmarkBox" maxWidth="Infinity"/>
+      <Label text="Maximum distance (km)"/><TextField fx:id="distanceField" onAction="#onSearch"/>
+      <Button text="Search" onAction="#onSearch" maxWidth="Infinity" styleClass="primary"/>
+      <Button text="Clear filters" onAction="#onClear" maxWidth="Infinity"/>
+    </VBox>
+  </left>
+  <center>
+    <TableView fx:id="table">
+      <columns>
+        <TableColumn fx:id="titleCol" text="Listing" prefWidth="205"/>
+        <TableColumn fx:id="areaCol" text="Neighbourhood" prefWidth="130"/>
+        <TableColumn fx:id="typeCol" text="Type" prefWidth="105"/>
+        <TableColumn fx:id="rentCol" text="Rent (ETB)" prefWidth="100"/>
+        <TableColumn fx:id="distanceCol" text="Distance" prefWidth="80"/>
+        <TableColumn fx:id="badgeCol" text="Price" prefWidth="130"/>
+      </columns>
+    </TableView>
+  </center>
+  <bottom>
+    <VBox styleClass="footer"><Label fx:id="statusLabel"/><Label fx:id="detailLabel" wrapText="true"/></VBox>
+  </bottom>
+</BorderPane>
