@@ -2,6 +2,7 @@ package com.betoch.service;
 
 import com.betoch.dao.VisitRequestDAO;
 import com.betoch.exception.InvalidInputException;
+import com.betoch.exception.UnauthorizedActionException;
 import com.betoch.model.VisitRequest;
 import com.betoch.model.VisitRequestStatus;
 import org.junit.jupiter.api.Test;
@@ -42,6 +43,16 @@ class VisitServiceTest {
     }
 
     @Test
+    void rejectionChangesPendingRequestToRejected() {
+        InMemoryVisitDAO dao = new InMemoryVisitDAO();
+        VisitService service = new VisitService(dao);
+        VisitRequest request = service.requestVisit(10, 20, LocalDate.now().plusDays(1), "");
+
+        assertEquals(VisitRequestStatus.REJECTED, service.reject(30, request.getRequestId()).getStatus());
+        assertEquals(VisitRequestStatus.REJECTED, dao.lastDecision);
+    }
+
+    @Test
     void daoCanRejectRentedProperty() {
         InMemoryVisitDAO dao = new InMemoryVisitDAO();
         dao.rented = true;
@@ -50,15 +61,54 @@ class VisitServiceTest {
                 () -> service.requestVisit(10, 20, LocalDate.now().plusDays(1), ""));
     }
 
+    @Test
+    void rejectsDuplicatePendingRequest() {
+        InMemoryVisitDAO dao = new InMemoryVisitDAO();
+        VisitService service = new VisitService(dao);
+        service.requestVisit(10, 20, LocalDate.now().plusDays(1), "");
+
+        assertThrows(InvalidInputException.class,
+                () -> service.requestVisit(10, 20, LocalDate.now().plusDays(2), "Second request"));
+    }
+
+    @Test
+    void rejectsUnauthorizedLandlordDecision() {
+        InMemoryVisitDAO dao = new InMemoryVisitDAO();
+        VisitService service = new VisitService(dao);
+        VisitRequest request = service.requestVisit(10, 20, LocalDate.now().plusDays(1), "");
+
+        assertThrows(UnauthorizedActionException.class,
+                () -> service.approve(999, request.getRequestId()));
+    }
+
+    @Test
+    void rejectsDuplicateApprovalForPropertyAndDate() {
+        InMemoryVisitDAO dao = new InMemoryVisitDAO();
+        VisitService service = new VisitService(dao);
+        LocalDate date = LocalDate.now().plusDays(1);
+        VisitRequest first = service.requestVisit(10, 20, date, "");
+        VisitRequest second = service.requestVisit(11, 20, date, "");
+        service.approve(30, first.getRequestId());
+
+        assertThrows(InvalidInputException.class,
+                () -> service.approve(30, second.getRequestId()));
+    }
+
     private static final class InMemoryVisitDAO implements VisitRequestDAO {
         private final List<VisitRequest> requests = new ArrayList<>();
         private long nextId = 1;
         private boolean rented;
+        private long ownerLandlordId = 30;
         private VisitRequestStatus lastDecision;
 
         @Override
         public VisitRequest createRequest(VisitRequest request) {
             if (rented) throw new InvalidInputException("A visit can be requested only for an AVAILABLE property.");
+            boolean duplicate = requests.stream().anyMatch(r ->
+                    r.getPropertyId().equals(request.getPropertyId())
+                            && r.getTenantId().equals(request.getTenantId())
+                            && r.getStatus() == VisitRequestStatus.PENDING);
+            if (duplicate) throw new InvalidInputException("A pending request already exists.");
             request.setRequestId(nextId++);
             requests.add(request);
             return request;
@@ -76,7 +126,21 @@ class VisitServiceTest {
 
         @Override
         public VisitRequest decide(long requestId, long landlordId, VisitRequestStatus decision) {
+            if (landlordId != ownerLandlordId) {
+                throw new UnauthorizedActionException("Only the owning landlord can decide this request.");
+            }
             VisitRequest request = requests.stream().filter(r -> r.getRequestId() == requestId).findFirst().orElseThrow();
+            if (request.getStatus() != VisitRequestStatus.PENDING) {
+                throw new InvalidInputException("A visit request can be reviewed only once.");
+            }
+            if (decision == VisitRequestStatus.APPROVED) {
+                boolean duplicate = requests.stream().anyMatch(r ->
+                        !r.getRequestId().equals(requestId)
+                                && r.getPropertyId().equals(request.getPropertyId())
+                                && r.getPreferredDate().equals(request.getPreferredDate())
+                                && r.getStatus() == VisitRequestStatus.APPROVED);
+                if (duplicate) throw new InvalidInputException("This property already has an approved visit on that date.");
+            }
             lastDecision = decision;
             if (decision == VisitRequestStatus.APPROVED) request.approve(java.time.LocalDateTime.now());
             else request.reject(java.time.LocalDateTime.now());
