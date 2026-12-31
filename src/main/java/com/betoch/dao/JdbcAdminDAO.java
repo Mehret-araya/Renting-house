@@ -1,6 +1,7 @@
 package com.betoch.dao;
 
 import com.betoch.exception.DatabaseException;
+import com.betoch.model.ListingSummary;
 import com.betoch.model.UserRole;
 import com.betoch.model.UserSummary;
 
@@ -47,6 +48,45 @@ public class JdbcAdminDAO implements AdminDAO {
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new DatabaseException("Could not change the user.", e);
+        }
+    }
+
+    @Override
+    public List<ListingSummary> findAllListings() {
+        String sql = "SELECT p.property_id, p.title, u.full_name, n.name, p.house_type, "
+                + "p.monthly_rent, p.status FROM properties p "
+                + "JOIN users u ON u.user_id = p.landlord_id "
+                + "JOIN neighborhoods n ON n.neighborhood_id = p.neighborhood_id "
+                + "ORDER BY p.property_id";
+        try (Connection con = connections.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            List<ListingSummary> listings = new ArrayList<>();
+            while (rs.next()) {
+                listings.add(new ListingSummary(
+                        rs.getLong("property_id"),
+                        rs.getString("title"),
+                        rs.getString("full_name"),
+                        rs.getString("name"),
+                        rs.getString("house_type"),
+                        rs.getBigDecimal("monthly_rent"),
+                        rs.getString("status")));
+            }
+            return listings;
+        } catch (SQLException e) {
+            throw new DatabaseException("Could not load listings.", e);
+        }
+    }
+
+    @Override
+    public void removeListing(long propertyId) {
+        String sql = "UPDATE properties SET status = 'REMOVED' WHERE property_id = ?";
+        try (Connection con = connections.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setLong(1, propertyId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DatabaseException("Could not remove the listing.", e);
         }
     }
 }

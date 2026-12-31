@@ -2,6 +2,7 @@ package com.betoch.service;
 
 import com.betoch.dao.AdminDAO;
 import com.betoch.exception.UnauthorizedActionException;
+import com.betoch.model.ListingSummary;
 import com.betoch.model.User;
 import com.betoch.model.UserRole;
 import com.betoch.model.UserSummary;
@@ -35,6 +36,16 @@ public class AdminService {
     public void reactivateUser(long userId) {
         requireAdmin();
         adminDAO.setUserActive(userId, true);
+    }
+
+    public List<ListingSummary> listListings() {
+        requireAdmin();
+        return adminDAO.findAllListings();
+    }
+
+    public void removeListing(long propertyId) {
+        requireAdmin();
+        adminDAO.removeListing(propertyId);
     }
 
     private void requireAdmin() {
