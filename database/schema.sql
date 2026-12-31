@@ -89,3 +89,66 @@ CREATE TABLE IF NOT EXISTS visit_requests (
     INDEX idx_visit_requests_property_status (property_id, status),
     INDEX idx_visit_requests_tenant (tenant_id)
 ) ENGINE=InnoDB;
+-- Apartment-specific information
+CREATE TABLE IF NOT EXISTS apartment_details (
+    property_id BIGINT NOT NULL,
+    floor_number INT NOT NULL,
+    has_elevator BOOLEAN NOT NULL DEFAULT FALSE,
+
+    CONSTRAINT pk_apartment_details
+        PRIMARY KEY (property_id),
+
+    CONSTRAINT fk_apartment_details_property
+        FOREIGN KEY (property_id)
+        REFERENCES properties(property_id)
+        ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB;
+
+
+-- Villa-specific information
+CREATE TABLE IF NOT EXISTS villa_details (
+    property_id BIGINT NOT NULL,
+    garden_size DECIMAL(10,2) NOT NULL,
+    has_parking BOOLEAN NOT NULL DEFAULT FALSE,
+
+    CONSTRAINT pk_villa_details
+        PRIMARY KEY (property_id),
+
+    CONSTRAINT fk_villa_details_property
+        FOREIGN KEY (property_id)
+        REFERENCES properties(property_id)
+        ON DELETE RESTRICT ON UPDATE RESTRICT,
+
+    CONSTRAINT chk_villa_garden_size
+        CHECK (garden_size > 0)
+) ENGINE=InnoDB;
+
+
+-- Condominium-specific information
+CREATE TABLE IF NOT EXISTS condominium_details (
+    property_id BIGINT NOT NULL,
+    block VARCHAR(100) NOT NULL,
+
+    CONSTRAINT pk_condominium_details
+        PRIMARY KEY (property_id),
+
+    CONSTRAINT fk_condominium_details_property
+        FOREIGN KEY (property_id)
+        REFERENCES properties(property_id)
+        ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB;
+
+
+-- Studio-specific information
+CREATE TABLE IF NOT EXISTS studio_details (
+    property_id BIGINT NOT NULL,
+    furnished BOOLEAN NOT NULL DEFAULT FALSE,
+
+    CONSTRAINT pk_studio_details
+        PRIMARY KEY (property_id),
+
+    CONSTRAINT fk_studio_details_property
+        FOREIGN KEY (property_id)
+        REFERENCES properties(property_id)
+        ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB;
