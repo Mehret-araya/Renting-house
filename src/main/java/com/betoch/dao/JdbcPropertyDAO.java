@@ -272,11 +272,19 @@ public final class JdbcPropertyDAO implements PropertyDAO {
 
         Objects.requireNonNull(status, "Property status is required.");
 
-        String updatePropertySql = """
+        String updatePropertySql = status == Property.PropertyStatus.RENTED
+                ? """
                 UPDATE properties
                 SET status = ?
                 WHERE property_id = ?
-                  AND landlord_id = ?
+                    AND landlord_id = ?
+                    AND status = 'AVAILABLE'
+                """
+                : """
+                UPDATE properties
+                SET status = ?
+                WHERE property_id = ?
+                    AND landlord_id = ?
                 """;
 
         String rejectRequestsSql = """
@@ -310,7 +318,8 @@ public final class JdbcPropertyDAO implements PropertyDAO {
                     int affectedRows = statement.executeUpdate();
 
                     if (affectedRows != 1) {
-                        throw new SQLException("Property status update failed.");
+                        connection.commit();
+                        return false;
                     }
                 }
 
