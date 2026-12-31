@@ -1,5 +1,7 @@
 package com.betoch.ui;
 
+import com.betoch.model.User;
+import java.util.function.Consumer;
 import com.betoch.service.AuthService;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
@@ -12,7 +14,10 @@ import javafx.scene.layout.VBox;
 
 import java.util.Objects;
 
-/** One-time first-admin setup form; the admin password is entered by the user, never hardcoded. */
+/**
+ * One-time first-admin setup form; the admin password is entered by the user,
+ * never hardcoded.
+ */
 public final class FirstAdminSetupView {
     private final AuthService authService;
     private final VBox root = new VBox(10);
@@ -23,24 +28,39 @@ public final class FirstAdminSetupView {
     private final PasswordField confirmPassword = new PasswordField();
     private final Button createButton = new Button("Create administrator");
 
-    public FirstAdminSetupView(AuthService authService) {
-        this.authService = Objects.requireNonNull(authService, "AuthService is required.");
+    public FirstAdminSetupView(
+            AuthService authService,
+            Consumer<User> onSetupSuccess) {
+
+        this.authService = Objects.requireNonNull(authService);
+        this.onSetupSuccess = Objects.requireNonNull(onSetupSuccess);
+
         root.setPadding(new Insets(24));
         root.setMaxWidth(440);
+
         root.getChildren().addAll(
                 new Label("Initial administrator setup"),
                 new Label("This form is available only while the users table is empty."),
-                labeled("Full name", name), labeled("Email", email), labeled("Phone", phone),
-                labeled("Password", password), labeled("Confirm password", confirmPassword), createButton);
+                labeled("Full name", name),
+                labeled("Email", email),
+                labeled("Phone", phone),
+                labeled("Password", password),
+                labeled("Confirm password", confirmPassword),
+                createButton);
+
         createButton.setDisable(!authService.isFirstAdminSetupRequired());
         createButton.setOnAction(event -> createAdmin());
     }
 
-    public Node getView() { return root; }
+    public Node getView() {
+        return root;
+    }
 
     private VBox labeled(String label, Node field) {
         return new VBox(4, new Label(label), field);
     }
+
+    private final Consumer<User> onSetupSuccess;
 
     private void createAdmin() {
         if (!password.getText().equals(confirmPassword.getText())) {
@@ -48,7 +68,14 @@ public final class FirstAdminSetupView {
             return;
         }
         try {
-            authService.setupFirstAdmin(name.getText(), email.getText(), phone.getText(), password.getText());
+            User admin = authService.setupFirstAdmin(
+                    name.getText(),
+                    email.getText(),
+                    phone.getText(),
+                    password.getText());
+
+            createButton.setDisable(true);
+            onSetupSuccess.accept(admin);
             createButton.setDisable(true);
             show(Alert.AlertType.INFORMATION, "The administrator account was created.");
         } catch (RuntimeException e) {
