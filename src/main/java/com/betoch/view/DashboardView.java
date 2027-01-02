@@ -20,6 +20,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
+import com.betoch.ui.AuthView;
 
 public class DashboardView {
     private final User loggedInUser;
@@ -49,13 +50,21 @@ public class DashboardView {
         );
 
         VBox content = new VBox(15, title, subtitle);
+           
         if (loggedInUser == null) {
-            // Temporary entry point until login screens exist.
-            Button findHome = new Button("Find a home");
-            findHome.setOnAction(event -> openSearch(root));
-            content.getChildren().add(findHome);
+            Button login = new Button("Log in");
+            login.setOnAction(event -> root.setCenter(new AuthView(root).getView(false)));
+            Button signUp = new Button("Sign up");
+            signUp.setOnAction(event -> root.setCenter(new AuthView(root).getView(true)));
+            content.getChildren().addAll(login, signUp);
         } else {
-            content.getChildren().add(roleButtons(root));
+               Button findHome = new Button("Find a home");
+        findHome.setOnAction(event -> openSearch(root));
+        content.getChildren().add(findHome);
+
+            Button logout = new Button("Log out");
+            logout.setOnAction(event -> root.getScene().setRoot(new DashboardView().getView()));
+            content.getChildren().addAll(roleButtons(root), logout);
         }
         content.setAlignment(Pos.TOP_LEFT);
 
