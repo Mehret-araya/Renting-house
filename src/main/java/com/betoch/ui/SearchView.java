@@ -4,8 +4,11 @@ import com.betoch.exception.DatabaseException;
 import com.betoch.exception.InvalidInputException;
 import com.betoch.model.*;
 import com.betoch.service.SearchService;
+import com.betoch.service.VisitService;
+
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
@@ -17,6 +20,10 @@ import javafx.scene.layout.*;
 /** Tenant search screen: filters on the left, results with price badges in the middle. */
 public final class SearchView {
     private final SearchService service;
+    private final VisitService visitService;
+    private final long tenantId;
+    private final Consumer<Long> onRequestVisit;
+    private final Runnable onBack;
     private final BorderPane root = new BorderPane();
     private final TextField budget = new TextField();
     private final TextField distance = new TextField();
@@ -30,7 +37,29 @@ public final class SearchView {
     private static final String ANY = "Any";
 
     public SearchView(SearchService service) {
-        this.service = Objects.requireNonNull(service);
+            this(service, null, 0, id -> {}, null);
+        }
+
+        public SearchView(
+                SearchService service,
+                VisitService visitService,
+                long tenantId,
+                Consumer<Long> onRequestVisit) {
+            this(service, visitService, tenantId, onRequestVisit, null);
+        }
+
+        public SearchView(
+                SearchService service,
+                VisitService visitService,
+                long tenantId,
+                Consumer<Long> onRequestVisit,
+                Runnable onBack) {
+
+            this.service = Objects.requireNonNull(service);
+            this.visitService = visitService;
+            this.tenantId = tenantId;
+            this.onRequestVisit = Objects.requireNonNull(onRequestVisit);
+            this.onBack = onBack;
 
         Button search = new Button("Search");
         search.setOnAction(e -> search());
@@ -85,10 +114,35 @@ public final class SearchView {
         });
         detail.setWrapText(true);
 
+        if (onBack != null) {
+            Button back = new Button("Back to Dashboard");
+            back.setOnAction(event -> onBack.run());
+
+            HBox navigation = new HBox(back);
+            navigation.setPadding(new Insets(10));
+
+            root.setTop(navigation);
+        }
         root.setLeft(filters);
         root.setCenter(table);
-        root.setBottom(new VBox(4, status, detail));
-        load();
+        Button requestVisit = new Button("Request Visit");
+            requestVisit.setDisable(true);
+            requestVisit.setVisible(visitService != null);
+            requestVisit.setManaged(visitService != null);
+
+            table.getSelectionModel().selectedItemProperty().addListener(
+                    (obs, oldValue, selected) -> requestVisit.setDisable(selected == null)
+            );
+
+            requestVisit.setOnAction(event -> {
+                SearchResult selected = table.getSelectionModel().getSelectedItem();
+                if (selected != null && visitService != null) {
+                    onRequestVisit.accept(selected.property().getPropertyId());
+                }
+            });
+
+            root.setBottom(new VBox(8, status, detail, requestVisit));
+                load();
     }
 
     public Node getView() { return root; }

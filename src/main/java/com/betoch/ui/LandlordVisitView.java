@@ -24,15 +24,29 @@ public final class LandlordVisitView {
     private final VisitService service;
     private final PropertyService propertyService;
     private final long landlordId;
+    private final Runnable onBack;
     private final BorderPane root = new BorderPane();
     private final TableView<VisitRequest> table = new TableView<>();
     private final Label status = new Label();
     private final TextField rentedPropertyId = new TextField();
 
-    public LandlordVisitView(VisitService service, PropertyService propertyService, long landlordId) {
+    public LandlordVisitView(
+        VisitService service,
+            PropertyService propertyService,
+            long landlordId) {
+        this(service, propertyService, landlordId, () -> {});
+    }
+
+    public LandlordVisitView(
+            VisitService service,
+            PropertyService propertyService,
+            long landlordId,
+            Runnable onBack) {
+
         this.service = Objects.requireNonNull(service, "VisitService is required.");
         this.propertyService = Objects.requireNonNull(propertyService, "PropertyService is required.");
         this.landlordId = landlordId;
+        this.onBack = Objects.requireNonNull(onBack, "Back action is required.");
 
         column("Request", 80, VisitRequest::getRequestId);
         column("Property", 80, VisitRequest::getPropertyId);
@@ -40,21 +54,32 @@ public final class LandlordVisitView {
         column("Date", 110, VisitRequest::getPreferredDate);
         column("Status", 100, VisitRequest::getStatus);
         column("Message", 240, VisitRequest::getMessage);
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+
+        table.setColumnResizePolicy(
+                TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+
+        Button back = new Button("Back to Dashboard");
+        back.setOnAction(event -> this.onBack.run());
 
         Button approve = new Button("Approve");
         approve.setOnAction(event -> decide(true));
+
         Button reject = new Button("Reject");
         reject.setOnAction(event -> decide(false));
+
         Button markRented = new Button("Mark property RENTED");
         markRented.setOnAction(event -> markRented());
+
         rentedPropertyId.setPromptText("Property ID");
-        HBox actions = new HBox(8, approve, reject, rentedPropertyId, markRented);
+
+        HBox actions = new HBox(
+                8, back, approve, reject, rentedPropertyId, markRented);
         actions.setPadding(new Insets(8));
 
         root.setCenter(table);
         root.setTop(actions);
         root.setBottom(status);
+
         loadRequests();
     }
 

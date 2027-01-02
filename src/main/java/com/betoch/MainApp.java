@@ -69,7 +69,8 @@ public class MainApp extends Application {
     }
 
     private void showDashboard(User user) {
-        DashboardView dashboard = new DashboardView(user);
+        DashboardView dashboard =
+        new DashboardView(user, this::showLogin);
 
         Scene scene = new Scene(dashboard.getView(), 1000, 650);
         stage.setTitle("Betoch - " + user.getDashboardTitle());

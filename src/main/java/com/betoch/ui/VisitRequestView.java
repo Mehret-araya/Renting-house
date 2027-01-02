@@ -24,6 +24,7 @@ import java.util.Objects;
 public final class VisitRequestView {
     private final VisitService service;
     private final long tenantId;
+    private final Runnable onBack;
     private final BorderPane root = new BorderPane();
     private final TextField propertyId = new TextField();
     private final DatePicker preferredDate = new DatePicker();
@@ -32,9 +33,29 @@ public final class VisitRequestView {
     private final Label status = new Label();
 
     public VisitRequestView(VisitService service, long tenantId) {
+        this(service, tenantId, null, null);
+    }
+
+    public VisitRequestView(
+            VisitService service,
+            long tenantId,
+            Long selectedPropertyId) {
+        this(service, tenantId, selectedPropertyId, null);
+    }
+
+    public VisitRequestView(
+            VisitService service,
+            long tenantId,
+            Long selectedPropertyId,
+            Runnable onBack) {
+
         this.service = Objects.requireNonNull(service, "VisitService is required.");
         this.tenantId = tenantId;
+        this.onBack = onBack;
 
+        if (selectedPropertyId != null) {
+            propertyId.setText(String.valueOf(selectedPropertyId));
+        }
         preferredDate.setValue(LocalDate.now());
         message.setPromptText("Optional message");
         message.setPrefRowCount(3);
@@ -56,6 +77,17 @@ public final class VisitRequestView {
         column("Message", 240, VisitRequest::getMessage);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
+        if (onBack != null) {
+            Button back = new Button("Back to Dashboard");
+
+            back.setOnAction(event -> onBack.run());
+
+            HBox navigation = new HBox(8, back);
+            navigation.setPadding(new Insets(10));
+
+            root.setTop(navigation);
+        }
+
         root.setLeft(form);
         root.setCenter(table);
         root.setBottom(new HBox(8, status));
@@ -70,7 +102,8 @@ public final class VisitRequestView {
         final long property;
         try {
             property = Long.parseLong(propertyId.getText().trim());
-            if (property <= 0) throw new NumberFormatException();
+            if (property <= 0)
+                throw new NumberFormatException();
         } catch (NumberFormatException e) {
             showError("Property ID must be a positive number.");
             return;
@@ -103,8 +136,7 @@ public final class VisitRequestView {
                 return service.getTenantRequests(tenantId);
             }
         };
-        task.setOnSucceeded(event ->
-                table.setItems(FXCollections.observableArrayList(task.getValue())));
+        task.setOnSucceeded(event -> table.setItems(FXCollections.observableArrayList(task.getValue())));
         task.setOnFailed(event -> showError(task.getException()));
         Thread thread = new Thread(task, "load-tenant-visits");
         thread.setDaemon(true);
@@ -114,8 +146,7 @@ public final class VisitRequestView {
     private <T> void column(String title, double width, java.util.function.Function<VisitRequest, T> value) {
         TableColumn<VisitRequest, T> column = new TableColumn<>(title);
         column.setPrefWidth(width);
-        column.setCellValueFactory(cell ->
-                new ReadOnlyObjectWrapper<>(value.apply(cell.getValue())));
+        column.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(value.apply(cell.getValue())));
         table.getColumns().add(column);
     }
 
@@ -127,7 +158,7 @@ public final class VisitRequestView {
     }
 
     private void showError(String message) {
-        Platform.runLater(() ->
-                new Alert(Alert.AlertType.ERROR, message == null ? "Unknown error." : message).showAndWait());
+        Platform.runLater(
+                () -> new Alert(Alert.AlertType.ERROR, message == null ? "Unknown error." : message).showAndWait());
     }
 }
